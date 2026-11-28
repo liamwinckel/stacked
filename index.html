@@ -860,7 +860,7 @@ html[data-theme="light"] .hpills button{background:#fff;border-color:#e5e5ea;col
 .hbw{display:flex;flex-direction:column;gap:9px;width:calc(100% - 32px)}
 .hb{position:relative;height:40px;border-radius:20px;background:rgba(255,255,255,.07);overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;box-sizing:border-box;font-size:14px;min-width:0;padding:0 16px}
 .hb b{font-weight:700;white-space:nowrap}.hb em{font-style:normal;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hb i{position:absolute;left:0;bottom:0;height:3px;border-radius:2px;background:var(--pk);display:block}
+.hb i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:var(--pk);opacity:.42;display:block;transform-origin:left;transition:width .5s cubic-bezier(.2,.88,.2,1)}.hb b,.hb em{position:relative;z-index:1}
 .hb.on{background:var(--pk);color:#0b0b0c}.hb.on em{color:#0b0b0c;opacity:.7}.hb.mid.on{background:var(--cy)}.hb.mid i{background:var(--cy)}
 .hbc{font-size:13px;color:var(--mute);margin-top:12px}
 @keyframes hbIn{from{clip-path:inset(0 100% 0 0 round 20px);opacity:.4}to{clip-path:inset(0 0 0 0 round 20px);opacity:1}}
@@ -1097,8 +1097,8 @@ main.edout>*{animation:edOut .15s ease forwards}main.edin>*{animation:edIn .38s 
 .hupx{font-style:normal;color:var(--mute);font-weight:600}
 .hupc .hupn{word-break:normal!important;overflow-wrap:normal!important;hyphens:none}.hupc .hupf{white-space:normal}
 
-.hsec:not(.f1):not(.f2):not(.f3)[data-p="0"] .hbw{gap:clamp(8px,1.5vh,14px)}
-.hsec:not(.f1):not(.f2):not(.f3)[data-p="0"] .hb{height:clamp(36px,4.9vh,44px);border-radius:22px}
+.hsec:not(.f1):not(.f2):not(.f3)[data-p="0"] .hbars{flex:1 1 0;min-height:0;padding-top:clamp(14px,2.4vh,26px)}.hsec:not(.f1):not(.f2):not(.f3)[data-p="0"] .hbw{flex:1 1 0;min-height:0;gap:clamp(8px,1.3vh,12px)}.hsec:not(.f1):not(.f2):not(.f3)[data-p="0"] .hb:first-child{margin-top:auto}.hsec:not(.f1):not(.f2):not(.f3)[data-p="0"] .hb:last-child{margin-bottom:auto}
+.hsec:not(.f1):not(.f2):not(.f3)[data-p="0"] .hb{height:auto;flex:0 1 56px;min-height:38px;border-radius:27px;font-size:16px;padding:0 20px}.hsec:not(.f1):not(.f2):not(.f3)[data-p="0"] .hb b{font-weight:800}
 .tbig{margin-top:12px}
 </style>
 </head>
@@ -1422,7 +1422,7 @@ function homeRecentPage(){const H=S.history.slice(0,3);
   const rest=H.slice(1).map(h=>`<div class="rrow" data-a="sub" data-x="hist:${h.id}">${h.act?`<span class="rdot"></span>`:homeStack(h,'var(--pk)')}<div><b>${esc(h.name)}</b><span>${new Date(h.date).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${h.act?h.act.min+' min':volOf(h)?fmt(Math.round(volOf(h)))+' '+U():mmss(h.dur)}</span></div>${ic('chev')}</div>`).join('');
   const m=new Date();m.setDate(1);m.setHours(0,0,0,0);const pb=[...new Set(prsIn(m.getTime(),Infinity))].slice(0,4);
   return `<div class="hpgh"><div><small>Recent</small><b>Last ${H.length} session${H.length===1?'':'s'}</b></div><button class="wstk" style="background:rgba(255,255,255,.08);color:#f4f4f5;border:0" data-a="allhist">All history</button></div>${big}<div class="rrows">${rest}</div>${pb.length?`<div class="rbest"><small>New bests this month</small><div>${pb.map(n=>`<span>${esc(n)}</span>`).join('')}</div></div>`:''}`}
-function hpFit(secs){(secs||document.querySelectorAll('.hsec')).forEach(sc=>{sc.classList.remove('f1','f2','f3');for(let k=1;k<=3&&sc.scrollHeight>sc.clientHeight+1;k++)sc.classList.add('f'+k)})}
+function hpFit(secs){(secs||document.querySelectorAll('.hsec')).forEach(sc=>{sc.classList.remove('f1','f2','f3');const ov=()=>{if(sc.scrollHeight>sc.clientHeight+1)return true;const w=sc.querySelector('.hbw');return !!(w&&w.scrollHeight>w.clientHeight+1)};for(let k=1;k<=3&&ov();k++)sc.classList.add('f'+k)})}
 function hpGo(i,instant){const m=document.querySelector('#app main.hpage'),nav=document.querySelector('.hpi');if(!m)return;const n=m.querySelectorAll('.hsec').length;i=Math.max(0,Math.min(n-1,i));
   m.classList.toggle('anim',!instant);m.style.setProperty('--pd','0px');m.style.setProperty('--pi',i);V.hpg=i;if(nav)nav.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i))}
 function hpInit(){const m=document.querySelector('#app main.hpage'),nav=document.querySelector('.hpi');if(!m||!nav)return;const secs=[...m.querySelectorAll('.hsec')];
@@ -1988,7 +1988,7 @@ function logIntervals(T){const secs=T.n*T.w+(T.n-1)*T.r;if(secs<60)return;const 
   else{S.history.unshift({id:uid(),name:'Intervals',date:Date.now()-secs*1000,dur:secs,entries:[{exId:e.id,sets:[set]}]});save();toast(`Logged ${Math.round(secs/60)} min of cardio`)}}
 
 /* ===== close your stack ===== */
-const APPV='2.41';
+const APPV='2.42';
 let SBARS=[['show','Show Up'],['lift','Lift'],['move','Move'],['cardio','Cardio'],['beat','Beat It']];
 function G(){return Object.assign({sets:15,move:45,cardio:20,weekCardio:150,train:30,steps:8000,mobility:10,water:8,sleep:7,mindful:10},S.goals||{})}
 
