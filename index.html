@@ -1328,7 +1328,7 @@ function numSheet(title,val,fn,int){CB=fn;const v=(val===''||val==null||isNaN(+v
   const k=x=>`<button class="npb" data-a="npk" data-x="${x}" aria-label="${x==='b'?'Delete':x}">${x==='b'?'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11v12H9l-6-6z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>':x}</button>`;
   openSheet(`<div class="sh-t">${esc(title)}</div><div class="npd"><div class="npv fresh" id="npv" aria-live="polite">${v||'0'}</div></div><div class="npk">${['1','2','3','4','5','6','7','8','9',int?'':'.','0','b'].map(x=>x?k(x):'<span></span>').join('')}</div><button class="pkb" data-a="numok">Save</button>`)}
 function npUpd(){const e=$('#npv');if(!e)return;const n=V.num;e.textContent=n.s||'0';e.classList.toggle('fresh',!!n.fresh);e.classList.toggle('empty',!n.s)}
-function pickExercise(fn,ctx,multi){PICK=fn;PICKM=multi||null;V.pf={q:'',eq:'',mg:'',ctx:ctx||[],multi:!!multi,sel:[]};openSheet(`<div class="sh-t">${multi?'Add Exercises<div class="xs mute" style="font-weight:400">Tap to select as many as you like</div>':'Add Exercise'}</div><div class="shp stick"><input class="inp" id="pq" placeholder="Search ${S.exercises.length} exercises" data-in="pq" autocomplete="off"></div><div id="pl">${pickBody()}</div><button class="cyl" data-a="newexp" style="border:0">${ic('plusc')} Create custom exercise</button>${multi?'<div class="pkbar" id="pkbar"><button data-a="pickdone"></button></div>':''}`)}
+function pickExercise(fn,ctx,multi){PICK=fn;PICKM=multi||null;V.pf={q:'',eq:'',mg:'',ctx:ctx||[],multi:!!multi,sel:[]};openSheet(`<div class="sh-t">${multi?'Add Exercises<div class="xs mute" style="font-weight:400">Tap to select as many as you like</div>':'Add Exercise'}</div><div class="shp stick"><input enterkeyhint="search" class="inp" id="pq" placeholder="Search ${S.exercises.length} exercises" data-in="pq" autocomplete="off"></div><div id="pl">${pickBody()}</div><button class="cyl" data-a="newexp" style="border:0">${ic('plusc')} Create custom exercise</button>${multi?'<div class="pkbar" id="pkbar"><button data-a="pickdone"></button></div>':''}`)}
 function pkBar(){const b=$('#pkbar');if(!b)return;const n=V.pf.sel.length;b.classList.toggle('on',n>0);b.firstChild.textContent=`Add ${n} exercise${n===1?'':'s'}`}
 function pkMark(e){const k=V.pf.sel.indexOf(e.id);return k<0?`<span class="pk" style="color:var(--cy)">${ic('plusc')}</span>`:`<span class="pk"><b>${k+1}</b></span>`}
 function suggest(list){
@@ -1626,7 +1626,7 @@ function dayVolumeHtml(d,rt){const v=dayVolume(d);if(!v.lift&&!v.card)return '';
   return h}
 function renderExercises(){const f=V.exf=V.exf||{mg:'all',eq:'all'},used={};S.history.forEach(h=>h.entries.forEach(e=>used[e.exId]=(used[e.exId]||0)+1));
   const eqs=[...new Set(S.exercises.map(e=>e.eq).filter(q=>EQN[q]))];
-  let h=`<div class="srch exs">${ic('search')}<input data-in="exq" placeholder="Search ${S.exercises.length} exercises" value=""></div>
+  let h=`<div class="srch exs">${ic('search')}<input enterkeyhint="search" data-in="exq" placeholder="Search ${S.exercises.length} exercises" value=""></div>
   <div style="padding-top:12px">${mgChips(f.mg,'exf','mg|',[['all','All'],['used','Done before']])}</div>
   <div class="chips2 sm2" style="padding-top:8px">${[['all','Any equipment'],...eqs.map(q=>[q,EQN[q]])].map(([k,l])=>`<button class="${f.eq===k?'on':''}" data-a="exf" data-x="eq|${k}">${l}</button>`).join('')}</div>`;
   const pass=e=>(f.mg==='used'?used[e.id]:mgOk(e,f.mg))&&(f.eq==='all'||e.eq===f.eq);let n=0;
@@ -1985,7 +1985,7 @@ function logIntervals(T){const secs=T.n*T.w+(T.n-1)*T.r;if(secs<60)return;const 
   else{S.history.unshift({id:uid(),name:'Intervals',date:Date.now()-secs*1000,dur:secs,entries:[{exId:e.id,sets:[set]}]});save();toast(`Logged ${Math.round(secs/60)} min of cardio`)}}
 
 /* ===== close your stack ===== */
-const APPV='2.45';
+const APPV='2.46';
 let SBARS=[['show','Show Up'],['lift','Lift'],['move','Move'],['cardio','Cardio'],['beat','Beat It']];
 function G(){return Object.assign({sets:15,move:45,cardio:20,weekCardio:150,train:30,steps:8000,mobility:10,water:8,sleep:7,mindful:10},S.goals||{})}
 
@@ -2200,7 +2200,7 @@ function tIcon(k,big){const c=TCAT[k];return `<span class="ic ${TCOL[c]}">${ic(T
 function renderToolsTab(){const f=V.tf||'all',ed=V.tedit,pn=pins(),seen=S.seenT||[];
   const cell=(k,a,x,label,col,icn,dot)=>`<button class="tdr" data-a="${a}" data-x="${x}" data-q="${esc(label.toLowerCase())} ${TCAT[k]||''}"><span class="ic ${col}">${ic(icn)}${ed&&TCAT[k]?`<em class="${pn.includes(k)?'on':''}">${pn.includes(k)?'✓':'+'}</em>`:''}</span>${label}${dot?'<i class="dot"></i>':''}</button>`;
   const list=tOrder().filter(k=>(f==='all'||TCAT[k]===f)&&!pn.includes(k)),pc=k=>'g';
-  let h=`<div class="srch">${ic('search')}<input data-in="tsearch" placeholder="Search tools" value=""></div>
+  let h=`<div class="srch">${ic('search')}<input enterkeyhint="search" data-in="tsearch" placeholder="Search tools" value=""></div>
   <div class="chips2 tfil">${TFIL.map(([k,l])=>`<button class="${f===k?'on':''}" data-a="tfil" data-x="${k}">${l}</button>`).join('')}</div>
   <div class="tbig"><button data-a="bld"><span class="ic y">${ic('target')}</span><div><b>Build a Workout</b><em>One session, ready now</em></div></button><button data-a="tool" data-x="program"><span class="ic y">${ic('cal')}</span><div><b>Build a Program</b><em>A multi-week plan</em></div></button></div>
   <div class="tpinw"><div class="secl tsec" style="display:flex;justify-content:space-between;border:0"><span>Pinned</span><button class="lnk xs" data-a="tedit">${ed?'DONE':'EDIT'}</button></div>
@@ -5471,6 +5471,7 @@ document.addEventListener('input',e=>{const el=e.target,k=el.dataset.in;if(!k)re
   else if(k==='pbtm'){V.pb[x]=el.value}
   else if(k==='pq'){V.pf.q=el.value;$('#pl').innerHTML=pickBody()}
   else if(k==='calc'){V.calc={w:$('#cw').value,r:$('#cr').value};$('#crows').innerHTML=calcRows()}});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.tagName==='INPUT'&&/^Search/.test(t.placeholder||'')){e.preventDefault();t.blur()}});
 document.addEventListener('keydown',e=>{if(!V.num||!$('#npv')||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Enter'){e.preventDefault();ACT.numok()}else if(/^[0-9.]$/.test(e.key))ACT.npk(e.key);else if(e.key==='Backspace')ACT.npk('b')});
 
 function tick(){const s=S.session;if(!s)return;try{const it=s.items[s.i],st=it&&it.sets[s.s];if(st&&st.run){const el=cEl(st),c=$('#cdur');if(c)c.textContent=mmss(el);const pc=$('#cpace');if(pc)pc.textContent=paceTxt(el,st.dist)}}catch(e){}const t=mmss((Date.now()-s.start)/1000);const el=$('#el');if(el)el.textContent=t;const e2=$('#el2');if(e2)e2.textContent=t;const e3=$('#el3');if(e3)e3.textContent=t+' elapsed';const e4=$('#el4');if(e4)e4.textContent=t;
