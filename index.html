@@ -1428,12 +1428,12 @@ function hpInit(){const m=document.querySelector('#app main.hpage'),nav=document
   hpGo(Math.min(secs.length-1,V.hpg||0),true);
   // The page follows the finger 1:1, then springs to the nearest page on release (no native snap creep).
   let st=null;const ph=()=>m.clientHeight||1;
-  m.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const t=e.touches[0];st={x:t.clientX,y:t.clientY,dy:0,drag:false,dead:false,pts:[[t.clientY,performance.now()]]}},{passive:true});
+  m.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const t=e.touches[0];if(t.clientY>innerHeight-44){st=null;return}st={x:t.clientX,y:t.clientY,dy:0,drag:false,dead:false,pts:[[t.clientY,performance.now()]]}},{passive:true});
   m.addEventListener('touchmove',e=>{if(!st||st.dead)return;const t=e.touches[0],dx=t.clientX-st.x,dy=t.clientY-st.y;
     if(!st.drag){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){st.dead=true;return}if(Math.abs(dy)<8)return;st.drag=true;m.classList.remove('anim');m.classList.add('drag')}
     e.preventDefault();const i=V.hpg||0,n=secs.length;let d=dy;if((i===0&&d>0)||(i===n-1&&d<0))d=d*0.28;st.dy=dy;m.style.setProperty('--pd',d+'px');
     st.pts.push([t.clientY,performance.now()]);if(st.pts.length>5)st.pts.shift()},{passive:false});
-  const end=()=>{if(!st)return;const s0=st;st=null;m.classList.remove('drag');if(!s0.drag)return;
+  const end=(ev)=>{if(!st)return;const s0=st;st=null;m.classList.remove('drag');if(!s0.drag)return;if(ev&&ev.type==='touchcancel'){hpGo(V.hpg||0);return}
     const a=s0.pts[0],b=s0.pts[s0.pts.length-1],v=(b[0]-a[0])/Math.max(1,b[1]-a[1]);let i=V.hpg||0;
     if(s0.dy<-ph()*0.18||v<-0.35)i++;else if(s0.dy>ph()*0.18||v>0.35)i--;hpGo(i);
     const kill=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',kill,true);setTimeout(()=>document.removeEventListener('click',kill,true),350)};
@@ -1985,7 +1985,7 @@ function logIntervals(T){const secs=T.n*T.w+(T.n-1)*T.r;if(secs<60)return;const 
   else{S.history.unshift({id:uid(),name:'Intervals',date:Date.now()-secs*1000,dur:secs,entries:[{exId:e.id,sets:[set]}]});save();toast(`Logged ${Math.round(secs/60)} min of cardio`)}}
 
 /* ===== close your stack ===== */
-const APPV='2.44';
+const APPV='2.45';
 let SBARS=[['show','Show Up'],['lift','Lift'],['move','Move'],['cardio','Cardio'],['beat','Beat It']];
 function G(){return Object.assign({sets:15,move:45,cardio:20,weekCardio:150,train:30,steps:8000,mobility:10,water:8,sleep:7,mindful:10},S.goals||{})}
 
