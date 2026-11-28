@@ -1094,6 +1094,8 @@ main.edout>*{animation:edOut .15s ease forwards}main.edin>*{animation:edIn .38s 
 .hpage.drag .hsec{transition:none}
 #tourw.dark .tourh{box-shadow:0 0 0 9999px rgba(0,0,0,.88)}
 #tourw.dark .tourh.none{opacity:1!important;box-shadow:0 0 0 9999px rgba(0,0,0,.88)}
+.hupx{font-style:normal;color:var(--mute);font-weight:600}
+.hupc .hupn{word-break:normal!important;overflow-wrap:normal!important;hyphens:none}.hupc .hupf{white-space:normal}
 </style>
 </head>
 <body>
@@ -1444,13 +1446,16 @@ function homeBars(){const t0=dayStart(Date.now()),st=dayStats(t0),n=closedCount(
 function homeNext(){const r=S.routines.find(x=>x.active);if(!r||!r.days.length)return null;const p=planToday();let d0=null,lab='Up next',rest=false;
   if(p&&p.today&&!p.todayDone){d0=p.today;lab='Today'}else{if(p&&!p.today)rest=true;const nx=nextDay(r);d0=r.days.find(d=>d.id===nx)||r.days[0]}
   const i0=Math.max(0,r.days.indexOf(d0)),ord=r.days.slice(i0).concat(r.days.slice(0,i0));return {r,d0,lab,rest,ord,miss:p&&p.miss}}
-function homeCardio(){const g=G().weekCardio,wk=Math.round(wkCardio()),{list,last}=cardioList(1),u=list[0]&&last[list[0].id]?list[0]:null;
-  return `<div class="hup hupc" data-a="qcar" role="button" aria-label="Open cardio"><div class="hupl"><span>Cardio</span></div><div class="hupn">${u?esc(u.name):'Cardio'}</div><div class="hupm">${wk}/${g} min this week</div><div class="hupb">${u&&!S.session?`<button class="hgo" data-a="cstart" data-x="${u.id}">Start</button>`:`<button class="hgo" data-a="qcar">Pick</button>`}</div></div>`}
+function homeCardio(){const g=G().weekCardio,wk=Math.round(wkCardio());let e0=null,why='';
+  // 1. cardio planned in today's routine day  2. your most recent cardio  3. plain "Cardio"
+  const p=planToday();if(p&&p.today&&!p.todayDone){const it=(p.today.items||[]).find(i=>isCardio(i.exId));if(it){e0=ex(it.exId);why='Planned today'}}
+  if(!e0){const h=S.history.find(x=>!x.act&&x.entries.some(e=>isCardio(e.exId)));if(h){e0=ex(h.entries.find(e=>isCardio(e.exId)).exId);const dd=Math.round((dayStart(Date.now())-dayStart(h.date))/864e5);why='Last done '+(dd<=0?'today':dd===1?'yesterday':dd<7?new Date(h.date).toLocaleDateString(undefined,{weekday:'long'}):new Date(h.date).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}}
+  return `<div class="hup hupc" data-a="qcar" role="button" aria-label="Open cardio"><div class="hupl"><span>Move</span></div><div class="hupn" style="font-size:${e0&&e0.name.length>12?20:24}px">${e0?esc(e0.name):'Cardio'}</div><div class="hupm">${wk} of ${g} min</div>${why?`<div class="hupf">${why}</div>`:''}<div class="hupb">${e0&&!S.session?`<button class="hgo" data-a="cstart" data-x="${e0.id}">Start</button>`:`<button class="hgo" data-a="qcar">Pick</button>`}</div></div>`}
 function homeUpNext(){const n=homeNext();
   if(!n)return `<div class="hup"><div class="hupl"><span>No plan yet</span></div><div class="hupn">Pick a plan</div><div class="hupm">Choose a program or template, or just start lifting.</div><div class="hupb"><button class="hgo" data-a="libgo" data-x="routines">Browse plans</button><button class="hpv" data-a="qlift">Quick workout</button></div></div>`;
   const {r,d0,lab,rest,miss}=n,sets=d0.items.reduce((a,it)=>a+(+it.sets||0),0),mins=Math.round(sets*2.5+8),mx=Math.max(1,...d0.items.map(it=>+it.sets||0)),its=d0.items.slice(0,5);
   const mk=its.length?`<svg class="hupk" viewBox="0 0 96 ${its.length*13-4}" aria-hidden="true">${its.map((it,k)=>`<rect x="0" y="${k*13}" width="${Math.max(24,96*(+it.sets||0)/mx)}" height="9" rx="4.5" fill="${k===0?'var(--pk)':'rgba(255,255,255,.16)'}"/>`).join('')}</svg>`:'';
-  return `<div class="hup" data-a="hupopen" data-x="${r.id}|${d0.id}" role="button" aria-label="Open ${esc(r.name)}"><div class="hupl"><span>${rest?'Rest day · or get ahead':lab}</span><em>${esc(r.name)}</em></div><div class="hupt"><div><div class="hupn">${esc(d0.name)}</div><div class="hupm">${d0.items.length} lift${d0.items.length===1?'':'s'} · ${sets} sets · ~${mins} min</div>${its[0]?`<div class="hupf">First: ${esc(ex(its[0].exId).name)}</div>`:''}</div>${mk}</div>${miss?`<button class="hmiss" data-a="startd" data-x="${r.id}|${miss.d.id}">Catch up: ${esc(miss.d.name)} from ${WDN[miss.k]}</button>`:''}<div class="hupb">${S.session?`<button class="hgo" data-a="resume">Resume</button>`:`<button class="hgo" data-a="startd" data-x="${r.id}|${d0.id}">Start</button>`}<button class="hpv hpvi" data-a="preview" data-x="${r.id}|${d0.id}" aria-label="Preview">${ic('eye')}</button></div></div>`}
+  return `<div class="hup" data-a="hupopen" data-x="${r.id}|${d0.id}" role="button" aria-label="Open ${esc(r.name)}"><div class="hupl"><span>Lift${rest?'<i class="hupx"> · rest day</i>':''}</span><em>${esc(r.name)}</em></div><div class="hupt"><div><div class="hupn">${esc(d0.name)}</div><div class="hupm">${d0.items.length} lift${d0.items.length===1?'':'s'} · ${sets} sets · ~${mins} min</div>${its[0]?`<div class="hupf">First: ${esc(ex(its[0].exId).name)}</div>`:''}</div>${mk}</div>${miss?`<button class="hmiss" data-a="startd" data-x="${r.id}|${miss.d.id}">Catch up: ${esc(miss.d.name)} from ${WDN[miss.k]}</button>`:''}<div class="hupb">${S.session?`<button class="hgo" data-a="resume">Resume</button>`:`<button class="hgo" data-a="startd" data-x="${r.id}|${d0.id}">Start</button>`}<button class="hpv hpvi" data-a="preview" data-x="${r.id}|${d0.id}" aria-label="Preview">${ic('eye')}</button></div></div>`}
 function homeWeek(){const t0=dayStart(Date.now()),ws=weekStart(t0);let lifts=0;
   const ds=[...Array(7)].map((_,k)=>{const d=ws+k*864e5,hs=S.history.filter(x=>x.date>=d&&x.date<d+864e5),lift=hs.some(x=>!x.act),act=hs.some(x=>x.act),o=dayOv(d),rest=o&&o.skip;if(lift)lifts+=hs.filter(x=>!x.act).length;
     return `<button class="${lift?'wl':act?'wa':rest?'wr':''} ${d===t0?'td':''} ${d>t0?'fut':''}" data-a="dayopt" data-x="${d}" aria-label="${WDN[k]}${lift?', lifted':act?', active':rest?', rest day':''}. Open day">${'MTWTFSS'[k]}</button>`}).join('');
@@ -1979,7 +1984,7 @@ function logIntervals(T){const secs=T.n*T.w+(T.n-1)*T.r;if(secs<60)return;const 
   else{S.history.unshift({id:uid(),name:'Intervals',date:Date.now()-secs*1000,dur:secs,entries:[{exId:e.id,sets:[set]}]});save();toast(`Logged ${Math.round(secs/60)} min of cardio`)}}
 
 /* ===== close your stack ===== */
-const APPV='2.37';
+const APPV='2.38';
 let SBARS=[['show','Show Up'],['lift','Lift'],['move','Move'],['cardio','Cardio'],['beat','Beat It']];
 function G(){return Object.assign({sets:15,move:45,cardio:20,weekCardio:150,train:30,steps:8000,mobility:10,water:8,sleep:7,mindful:10},S.goals||{})}
 
@@ -4218,7 +4223,7 @@ function tSample(){const g=$q('.wtg');if(!g||g.querySelector('.tsample')||g.quer
 const TOUR=[
  {c:'Welcome',go:()=>tBase('home'),t:'Welcome to Bars',d:'Let’s walk through the app together. I’ll open each screen so you can see exactly where things live and what they do. About two minutes. You can end the tour any time.'},
  {c:'Home',go:()=>tBase('home'),sel:()=>[$q('.hhead .hwk'),$q('.hhead .cyc')].filter(Boolean),pad:10,dock:'bottom',t:'Your week at a glance',d:'Each pill is a day this week. Done days fill yellow and today is outlined. Tap any day to see what you did or plan it.'},
- {c:'Home',go:()=>tBase('home'),sel:'.hrow',dock:'bottom',t:'Up next',d:'Your next workout and your cardio, side by side. Start goes straight in, the eye previews it, and tapping the card opens the full routine.'},
+ {c:'Home',go:()=>tBase('home'),sel:'.hrow',dock:'bottom',t:'Lift and Move',d:'Your next workout and your cardio, side by side. Move shows today’s planned cardio, or the last one you did. Start goes straight in, and tapping a card opens the rest.'},
  {c:'Home',go:()=>tBase('home'),sel:()=>[...document.querySelectorAll('.hsec[data-p="0"] .hbl,.hsec[data-p="0"] .hbw,.hsec[data-p="0"] .hbc')].filter(e=>e.offsetHeight),tap:'.hbars',dock:'top',t:'Today’s Bars',d:'Five daily goals, like rings on a watch. Workouts, sets, minutes and cardio fill them in. Close all five for a full set.'},
  {c:'Home',go:()=>{const was=!!V.bx;if(!was){tBase('home');ACT.stackinfo()}setTimeout(()=>{if(V.bxo!=='_choose')ACT.bxtog('_choose')},was?0:60)},wait:620,sel:()=>{const k=$q('#bx .bpk');return k?k.closest('.bxr')||k:null},dock:'top',t:'Make the bars yours',d:'Tapping the bars opens them full screen. Tap any bar for details, or open Choose Your Bars to pick your five and set a goal for each.'},
  {c:'Home',go:()=>{tBase('home');setTimeout(()=>hpGo(1),120)},wait:820,sel:'.hpi',pad:7,dock:'top',t:'Swipe for more',d:'Home has three pages. Swipe up for This Week and Recent. The bars on the right show where you are, and tapping one jumps there.'},
