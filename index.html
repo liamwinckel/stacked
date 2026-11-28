@@ -725,7 +725,7 @@ html[data-theme="light"] .setscr .sdb,html[data-theme="light"] .smenu{background
 
 .logbar{position:relative}
 .rbov{position:fixed;inset:0;z-index:40}.logbar .lgp{z-index:42}
-.rbar{position:absolute;left:16px;right:16px;bottom:calc(100% + 10px);z-index:41;background:rgba(28,28,30,.96);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid #2c2c2e;border-radius:28px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.55);animation:rbIn .34s cubic-bezier(.2,.9,.25,1.1);transform-origin:80% 100%}
+.rbar{position:absolute;left:16px;right:16px;bottom:calc(100% + 10px);z-index:41;background:rgba(28,28,30,.96);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid #2c2c2e;border-radius:28px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.55);animation:rbIn .34s cubic-bezier(.2,.9,.25,1.1);transform-origin:50% 100%}
 @keyframes rbIn{from{opacity:0;transform:translateY(12px) scale(.94)}}
 .rbr{display:flex;gap:6px;margin-bottom:6px}.rbr button{flex:1;height:44px;border-radius:999px;border:0;background:#2c2c2e;color:#f4f4f5;font-size:14px;font-weight:700}.rbr .sk{background:var(--pk);color:#000;font-weight:800;flex:1.3}
 .rbl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.rbl::-webkit-scrollbar{display:none}
@@ -1081,6 +1081,7 @@ main.edout>*{animation:edOut .15s ease forwards}main.edin>*{animation:edIn .38s 
 .tfing.dn::after{transform:scale(.78);background:rgba(255,214,10,.55)}
 .tfl{position:absolute;left:0;top:0;pointer-events:none;background:var(--pk);color:#0b0b0c;font-size:13px;font-weight:800;padding:7px 12px;border-radius:14px;opacity:0;transition:opacity .25s,transform .45s cubic-bezier(.22,1,.36,1);white-space:nowrap;z-index:3}
 .tfl.on{opacity:1}
+.tfam{padding:4px 16px 10px;position:relative;z-index:2}.tfam .seg{width:100%}
 </style>
 </head>
 <body>
@@ -1644,7 +1645,7 @@ function renderProgress(){const ps=V.ps||'stats';
   return hd('Progress')+`<main class="pg">${h}</main>`;
 }
 function renderCalc(){
-  const c=V.calc;return `<div class="calcscr"><div class="bgfx"></div><header class="hd" style="background:none"><div class="hl"><button class="bkb" data-a="calcx" aria-label="Back">${ic('back',2.4)}</button></div><h1>One-Rep Max Calculator</h1><div class="hr"></div></header>
+  const c=V.calc;return `<div class="calcscr"><div class="bgfx"></div><header class="hd" style="background:none"><div class="hl"><button class="bkb" data-a="calcx" aria-label="Back">${ic('back',2.4)}</button></div><h1>One-Rep Max Calculator</h1><div class="hr"></div></header>${famSw('calc')}
   <div class="cin"><label>${ic('rep')}<input id="cr" type="number" inputmode="numeric" data-in="calc" value="${c.r}" placeholder="0">REPS</label><label>${ic('target')}<input id="cw" type="number" inputmode="decimal" data-in="calc" value="${c.w}" placeholder="0">${ulab()}</label></div>
   <div class="crows" id="crows">${calcRows()}</div><button class="pkb" data-a="calcreset">Reset</button></div>`;
 }
@@ -1949,7 +1950,7 @@ function logIntervals(T){const secs=T.n*T.w+(T.n-1)*T.r;if(secs<60)return;const 
   else{S.history.unshift({id:uid(),name:'Intervals',date:Date.now()-secs*1000,dur:secs,entries:[{exId:e.id,sets:[set]}]});save();toast(`Logged ${Math.round(secs/60)} min of cardio`)}}
 
 /* ===== close your stack ===== */
-const APPV='2.34';
+const APPV='2.35';
 let SBARS=[['show','Show Up'],['lift','Lift'],['move','Move'],['cardio','Cardio'],['beat','Beat It']];
 function G(){return Object.assign({sets:15,move:45,cardio:20,weekCardio:150,train:30,steps:8000,mobility:10,water:8,sleep:7,mindful:10},S.goals||{})}
 
@@ -2135,13 +2136,16 @@ try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{i
 
 /* ===== tool drawer ===== */
 const TCAT={calc:'lift',plates:'lift',pct:'lift',strength:'lift',program:'lift',convert:'lift',interval:'timer',hrz:'cardio',pace:'cardio',runwalk:'cardio',classes:'classes',pass:'classes',flow:'timer',stretch:'timer',breath:'mind',warm:'lift',cal:'cardio',sw:'timer',bf:'lift'};
-const TSHORT={calc:'1RM Calc',plates:'Plates',pct:'% & RPE',strength:'Strength',program:'Programs',convert:'lb / kg',interval:'Circuit Timer',hrz:'HR Zones',pace:'Pace',runwalk:'Run / Walk',classes:'Classes',pass:'Class Pass',flow:'Build a Flow',stretch:'Stretch',breath:'Breathing',warm:'Warm-Up',cal:'Calories',sw:'Stopwatch',bf:'Body Fat'};
+const TSHORT={calc:'1RM & %',plates:'Plates',pct:'% & RPE',strength:'Strength',program:'Programs',convert:'lb / kg',interval:'Timers',hrz:'HR Zones',pace:'Pace',runwalk:'Run / Walk',classes:'Classes',pass:'Class Pass',flow:'Build a Flow',stretch:'Stretch',breath:'Breathing',warm:'Warm-Up',cal:'Calories',sw:'Stopwatch',bf:'Body Fat'};
 const TCOL={lift:'y',cardio:'w',classes:'w',timer:'d',mind:'d'};
 const NEWT=['hrz','pace','runwalk','classes','pass','flow','stretch','breath','warm','cal','sw','bf'];
 const TFIL=[['all','All'],['lift','Lifting'],['cardio','Cardio'],['classes','Classes'],['timer','Timers'],['mind','Mind']];
-function tOrder0(){const st=S.style||'lift',ord=st==='lift'?['lift','timer','cardio','classes','mind']:st==='hybrid'?['lift','classes','cardio','timer','mind']:['classes','cardio','timer','mind','lift'];return TOOLS.map(t=>t[0]).sort((a,b)=>ord.indexOf(TCAT[a])-ord.indexOf(TCAT[b]))}
+const TMEM={pct:'calc',sw:'interval',pass:'classes',flow:'classes',program:'_top'};
+const TFAM={calc:[['calc','1RM'],['pct','% & RPE']],interval:[['interval','Circuit'],['sw','Stopwatch']],classes:[['classes','Planner'],['pass','Class Pass'],['flow','Flows']]};
+function famSw(k){const fk=TMEM[k]&&TMEM[k]!=='_top'?TMEM[k]:k,f=TFAM[fk];if(!f)return '';return `<div class="tfam"><div class="seg">${f.map(([x,l])=>`<button class="${x===k?'on':''}" data-a="tfam" data-x="${x}">${l}</button>`).join('')}</div></div>`}
+function tOrder0(){const st=S.style||'lift',ord=st==='lift'?['lift','timer','cardio','classes','mind']:st==='hybrid'?['lift','classes','cardio','timer','mind']:['classes','cardio','timer','mind','lift'];return TOOLS.map(t=>t[0]).filter(k=>!TMEM[k]).sort((a,b)=>ord.indexOf(TCAT[a])-ord.indexOf(TCAT[b]))}
 function tOrder(){const d=tOrder0();if(!S.tord)return d;const o=S.tord.filter(k=>d.includes(k));return o.concat(d.filter(k=>!o.includes(k)))}
-function pins(){return (S.pins||{lift:['plates','calc','interval'],hybrid:['plates','classes','interval'],classes:['classes','interval','pass']}[S.style||'lift']).filter(k=>TCAT[k])}
+function pins(){return (S.pins||{lift:['plates','calc','interval'],hybrid:['plates','classes','interval'],classes:['classes','interval','pass']}[S.style||'lift']).map(k=>TMEM[k]&&TMEM[k]!=='_top'?TMEM[k]:k).filter((k,i,a)=>TCAT[k]&&!TMEM[k]&&a.indexOf(k)===i)}
 function tdesc(k){const t=TOOLS.find(x=>x[0]===k);return t?t[2]:''}
 function pinSub(k){try{
   if(k==='classes'){const n=clsToday().filter(c=>!clsDone(c.id));return n.length?`${esc(n[0].name)} · ${fmtTime(n[0].time)}`:(S.classes||[]).length?'Nothing else today':'Add your weekly classes'}
@@ -2159,7 +2163,7 @@ function tIcon(k,big){const c=TCAT[k];return `<span class="ic ${TCOL[c]}">${ic(T
 function renderToolsTab(){const f=V.tf||'all',ed=V.tedit,pn=pins(),seen=S.seenT||[];
   const cell=(k,a,x,label,col,icn,dot)=>`<button class="tdr" data-a="${a}" data-x="${x}" data-q="${esc(label.toLowerCase())} ${TCAT[k]||''}"><span class="ic ${col}">${ic(icn)}${ed&&TCAT[k]?`<em class="${pn.includes(k)?'on':''}">${pn.includes(k)?'✓':'+'}</em>`:''}</span>${label}${dot?'<i class="dot"></i>':''}</button>`;
   const list=tOrder().filter(k=>(f==='all'||TCAT[k]===f)&&!pn.includes(k)),pc=k=>'g';
-  let h=`<div class="tbig one"><button data-a="bld"><span class="ic y">${ic('target')}</span><div><b>Build Me a Workout</b><em>Picked from fresh muscles and your time</em></div></button></div><div class="srch">${ic('search')}<input data-in="tsearch" placeholder="Search tools" value=""></div>
+  let h=`<div class="tbig"><button data-a="bld"><span class="ic y">${ic('target')}</span><div><b>Build a Workout</b><em>One session from fresh muscles</em></div></button><button data-a="tool" data-x="program"><span class="ic y">${ic('cal')}</span><div><b>Build a Program</b><em>A full 5/3/1 routine</em></div></button></div><div class="srch">${ic('search')}<input data-in="tsearch" placeholder="Search tools" value=""></div>
   <div class="chips2 tfil">${TFIL.map(([k,l])=>`<button class="${f===k?'on':''}" data-a="tfil" data-x="${k}">${l}</button>`).join('')}</div>
   <div class="tpinw"><div class="secl tsec" style="display:flex;justify-content:space-between;border:0"><span>Pinned</span><button class="lnk xs" data-a="tedit">${ed?'DONE':'EDIT'}</button></div>
   <div class="tpins ${ed?'ed':''} n${pn.length}" style="grid-template-columns:repeat(${Math.max(3,pn.length)},minmax(0,1fr))">${pn.map((k,i)=>`<button class="tpin" data-a="${ed?'tpin':'tool'}" data-x="${k}"><span class="tpi">${ic(TOOLS.find(x=>x[0]===k)[3])}</span><b>${TSHORT[k]}</b><span>${pinSub(k)}</span>${ed?'<em>✕</em>':''}</button>`).join('')||'<div class="xs mute" style="padding:8px 4px">Tap EDIT, then tap tools to pin them here.</div>'}</div>
@@ -2344,7 +2348,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closes
 document.addEventListener('touchmove',e=>{if(V.rbar&&e.cancelable&&e.target.closest&&e.target.closest('.rbar,.rbov'))e.preventDefault()},{passive:false});
 
 /* ===== press feedback ===== */
-document.addEventListener('pointerdown',e=>{V.tapPt={x:e.clientX,y:e.clientY,t:Date.now()}},{passive:true,capture:true});
+document.addEventListener('pointerdown',e=>{let x=e.clientX,y=e.clientY;try{const w=e.target.closest&&e.target.closest('.hup,.hbars,.hbw,.rbig,.rrow,.wrow,.pchk button,.tdr,.tpin,.tbig button,.li,.ins,.wtl,.exr,.rdy,.lnav .lift,[data-a]');if(w){const r=w.getBoundingClientRect();if(r.width&&r.height){x=r.left+r.width/2;y=r.top+r.height/2}}}catch(_){}V.tapPt={x,y,t:Date.now()}},{passive:true,capture:true});
 let PR=null,PRT=0;const prCancel=()=>{clearTimeout(PRT);if(!PR)return;const el=PR.el;if(!PR.pending){el.classList.remove('prs')}PR=null};const prOff=()=>{clearTimeout(PRT);if(!PR)return;const el=PR.el;PR=null;if(el.dataset&&el.dataset.a)V.prKey={a:el.dataset.a,x:el.dataset.x,t:Date.now()};el.classList.remove('prs');void el.offsetWidth;el.classList.add('prl');clearTimeout(el._prl);el._prl=setTimeout(()=>el.classList.remove('prl'),480)};
 document.addEventListener('pointerdown',e=>{if(e.button>0)return;const el=e.target.closest&&e.target.closest('button,a[href],[data-a],.li');if(!el||el.closest('.whl,.bp,.lnlogo,#lnm')||el.matches('.rbov,.smov,[disabled]'))return;prOff();PR={el,x:e.clientX,y:e.clientY,pending:true};const hh=el.offsetHeight;if(hh>56&&!el.style.getPropertyValue('--ps'))el.style.setProperty('--ps',hh>110?'.988':'.975');PRT=setTimeout(()=>{if(PR&&PR.el===el){PR.pending=false;el.classList.remove('prl');el.classList.add('prs')}},75)},{passive:true,capture:true});
 document.addEventListener('pointermove',e=>{if(PR&&Math.hypot(e.clientX-PR.x,e.clientY-PR.y)>6)prCancel()},{passive:true});
@@ -4183,30 +4187,32 @@ function tSample(){const g=$q('.wtg');if(!g||g.querySelector('.tsample')||g.quer
   g.insertAdjacentHTML('afterbegin',`<div class="wtl tsample"><span class="tsmp">SAMPLE</span><div class="wtn">Barbell Bench Press</div><div class="wtv"><b>175</b><span>${U()} 1RM</span></div><div class="wtsp">${spark(pts)}</div><div class="wtpr">${ic('trophy')} PR 155 × 6 · Nov 18</div></div>`)}
 const TOUR=[
  {c:'Welcome',go:()=>tBase('home'),t:'Welcome to Bars',d:'Let’s walk through the app together. I’ll open each screen so you can see exactly where things live and what they do. About two minutes. You can end the tour any time.'},
- {c:'Home',go:()=>tBase('home'),sel:()=>[...document.querySelectorAll('.hhead>*:not(.greet)')],dock:'bottom',t:'Your week at a glance',d:'Each pill is a day this week. Done days fill yellow and today is outlined. Tap any day to see what you did or plan it.'},
+ {c:'Home',go:()=>tBase('home'),sel:()=>[$q('.hhead .hwk'),$q('.hhead .cyc')].filter(Boolean),pad:10,dock:'bottom',t:'Your week at a glance',d:'Each pill is a day this week. Done days fill yellow and today is outlined. Tap any day to see what you did or plan it.'},
  {c:'Home',go:()=>tBase('home'),sel:'.hrow',dock:'bottom',t:'Up next',d:'Your next workout and your cardio, side by side. Start goes straight in, the eye previews it, and tapping the card opens the full routine.'},
- {c:'Home',go:()=>tBase('home'),sel:'.hbars',tap:'.hbars',dock:'top',t:'Today’s Bars',d:'Five daily goals, like rings on a watch. Workouts, sets, minutes and cardio fill them in. Close all five for a full set.'},
+ {c:'Home',go:()=>tBase('home'),sel:()=>[...document.querySelectorAll('.hsec[data-p="0"] .hbl,.hsec[data-p="0"] .hbw,.hsec[data-p="0"] .hbc')].filter(e=>e.offsetHeight),tap:'.hbars',dock:'top',t:'Today’s Bars',d:'Five daily goals, like rings on a watch. Workouts, sets, minutes and cardio fill them in. Close all five for a full set.'},
  {c:'Home',go:()=>{tBase('home');ACT.stackinfo();setTimeout(()=>ACT.bxtog('_choose'),60)},wait:620,sel:()=>{const k=$q('#bx .bpk');return k?k.closest('.bxs')||k:null},dock:'top',t:'Make the bars yours',d:'Tapping the bars opens them full screen. Tap any bar for details, or open Choose Your Bars to pick your five and set a goal for each.'},
  {c:'Home',go:()=>{tBase('home');const m=$q('main.hpage');if(m)setTimeout(()=>m.scrollTo({top:m.clientHeight,behavior:'smooth'}),120)},wait:820,sel:'.hpi',pad:7,dock:'top',t:'Swipe for more',d:'Home has three pages. Swipe up for This Week and Recent. The bars on the right show where you are, and tapping one jumps there.'},
- {c:'Menu',go:()=>tBase('home'),anim:'logo',dock:'top',t:'The logo is your menu',d:'Tap it to open the menu, then tap where you want to go. Or press, hold and slide up, and let go on a page to jump straight there.'},
+ {c:'Menu',go:()=>tBase('home'),anim:'logotap',dock:'top',t:'Getting around: tap',d:'The logo is your menu. Tap it, then tap where you want to go. Watch it hop between pages.'},
+ {c:'Menu',go:()=>tBase('home'),anim:'logohold',dock:'top',t:'Getting around: press and slide',d:'The faster way: press and hold the logo, slide up to a page, and let go. You land straight there.'},
  {c:'Home',go:()=>tBase('home'),sel:'.lnav .lift',t:'Your activity bar',d:'Tap it to pick any workout, or tap play to start your next one right away. During a workout it shows your time and sets, and takes you straight back in.'},
  {c:'Workouts',go:()=>{tBase('home');ACT.qlift()},wait:120,sel:()=>{const r=$q('.sheet .sugrow');return [r&&r.previousElementSibling,r,...after(r,2)]},t:'Picking a lift',d:'Every workout in your routines. Your next one is highlighted, but you can start any of them. Repeat Last, Empty Workout and Build Me a Workout are further down.'},
  {c:'Workouts',go:()=>{tBase('home');ACT.qcar()},wait:120,sel:()=>{const a=secl('Track Live');return [a,...after(a,2)]},t:'Picking cardio',d:'Tap Cardio on Home to track a machine live with time, distance and pace. Guided sessions, logging a class and timers are further down.'},
  {c:'Working Out',demo:1,dock:'mid',dim:'.ovbar.prego .pkb',go:()=>{tBase('home');tDemo(true)},sel:()=>[...document.querySelectorAll('#app [data-sw^="ex|"]')],tap:'.ovbar.prego .pkb',t:'The Ready screen',d:'Starting a workout opens this first. Check your exercises, reorder or swap them, then tap Start Workout. This is a practice run, so nothing gets saved.'},
- {c:'Working Out',demo:1,go:()=>{tBase('home');tDemo(false)},wait:90,sel:()=>[$q('#sp .sdb'),$q('#sp .whl[data-wh=w]')],t:'One set at a time',d:'Tap the set to jump between sets or add one. Scroll the wheel to change the weight, or tap the yellow number to type it.'},
- {c:'Working Out',demo:1,go:()=>{tBase('home');tDemo(false)},wait:90,sel:()=>[$q('#sp .barsvg'),$q('#sp .plates')],t:'Load the bar',d:'Tap a plate to add it to both sides. Tap a plate on the bar to take it off.'},
- {c:'Working Out',demo:1,go:()=>{tBase('home');tDemo(false)},wait:90,sel:()=>[$q('#sp .whl[data-wh=r]'),$q('#sp .rirr')],t:'Reps and effort',d:'Scroll to your reps, then rate how many you had left in the tank. Bars uses this to pick your next weights.'},
- {c:'Working Out',demo:1,go:()=>{tBase('home');tDemo(false)},wait:90,sel:'#sp .lgp',t:'Log the set',d:'Tap Log Set to save it and move on. Tap the time on the right to change your rest. Tap Finish when you’re done.'},
+ {c:'Working Out',demo:1,go:()=>{tBase('home');tDemo(false)},wait:120,anim:'wheel',sel:()=>[$q('#sp .sdb'),$q('#sp .whl[data-wh=w]')],dock:'bottom',t:'Dial in the weight',d:'Slide the wheel to change the weight. The set button at the top jumps between sets or adds one.'},
+ {c:'Working Out',demo:1,go:()=>{tBase('home');tDemo(false)},wait:120,anim:'type',dock:'top',t:'Or type it in',d:'Tap the yellow number to type an exact weight.'},
+ {c:'Working Out',demo:1,go:()=>{tBase('home');tDemo(false)},wait:120,anim:'plates',pad:20,sel:()=>[$q('#sp .barsvg'),$q('#sp .plates')],dock:'bottom',t:'Load the bar',d:'Tap a plate to add it to both sides. Tap a plate on the bar to take it off. The weight updates as you go.'},
+ {c:'Working Out',demo:1,go:()=>{tBase('home');tDemo(false)},wait:120,anim:'reps',sel:()=>[$q('#sp .whl[data-wh=r]'),$q('#sp .rirr')],dock:'top',t:'Reps and effort',d:'Slide to your reps, then rate how many you had left in the tank. Bars uses this to pick your next weights.'},
+ {c:'Working Out',demo:1,go:()=>{tBase('home');tDemo(false)},wait:120,anim:'logrest',dock:'top',t:'Log it and rest',d:'Tap Log Set to save it and start your rest. Tap the timer to add or take off time. Tap Finish when you’re done.'},
  {c:'Progress',go:()=>{V.ps='stats';tBase('prog')},sel:'.pchk',dock:'bottom',t:'Check in',d:'Once a day, tell Bars how you feel and log your weight. On a rough day it eases off your weights.'},
  {c:'Progress',go:()=>{V.ps='stats';tBase('prog');tSample()},sel:()=>[h2el('Workout Progress'),$q('.wtg')],t:'Your progress',d:'Charts for the lifts you care about, like this sample. Tap Track an Exercise to add one, and tap any chart for your best sets and history. History has every past workout.'},
  {c:'Progress',go:()=>{V.ps='stats';tBase('prog')},sel:()=>[h2el('Insights'),...[...document.querySelectorAll('.insg .ins')]],dock:'top',t:'Insights',d:'Deeper looks: your month of bars, volume balance, strength levels, readiness and more.'},
  {c:'Goals',go:()=>{V.gs='focus';tBase('goals')},sel:()=>[$q('.pseg'),...(h2pair('Your Focus')||[])],dock:'bottom',t:'Goals',d:'Tell Bars what you’re after and how you like to train. Focus sets your targets, Plan holds your training plan and Body your weight goals.'},
- {c:'Tools',go:()=>tBase('tools'),sel:'.tbig',dock:'bottom',t:'Build Me a Workout',d:'Short on ideas? Bars builds a session from your freshest muscles to fit the time you have.'},
+ {c:'Tools',go:()=>tBase('tools'),sel:'.tbig',dock:'bottom',t:'Build a workout or a program',d:'Short on ideas? Build a single session from your freshest muscles, or a full multi-week program.'},
  {c:'Tools',go:()=>tBase('tools'),sel:()=>[$q('.tpins')],t:'Pinned tools',d:'Your favourite tools sit up top. Tap EDIT to pin up to four, and drag them into any order.'},
- {c:'Tools',go:()=>tBase('tools'),sel:()=>[secl('All Tools'),...document.querySelectorAll('.tgrid .tdr')],t:'Every tool',d:'Plate calculator, timers, pace, heart rate zones and more. Search or filter at the top to find one fast.'},
+ {c:'Tools',go:()=>tBase('tools'),sel:()=>[secl('All Tools'),...document.querySelectorAll('.tgrid .tdr')],t:'Every tool',d:'Plates, 1RM and percentages, timers with a stopwatch, classes, pace, heart rate zones and more. Search or filter at the top to find one fast.'},
  {c:'Library',go:()=>{V.libSeg='routines';tBase('lib')},sel:'.libsw',dock:'bottom',t:'Your library',d:'Your routines and the full exercise library, one switch apart. The + adds a new routine or exercise.'},
  {c:'Library',go:()=>{V.libSeg='exercises';tBase('lib')},sel:()=>[$q('.srch.exs'),...document.querySelectorAll('#app main .chips2')].slice(0,3),dock:'bottom',tap:()=>[...document.querySelectorAll('.exr')].find(r=>r.querySelector('.tt').textContent==='Barbell Bench Press'),t:'Find any exercise',d:'Search by name, or filter by muscle and equipment. “Done Before” shows only exercises you’ve logged.'},
- {c:'Library',go:()=>{V.libSeg='exercises';tBase('lib');ACT.wdet(exByName('Barbell Bench Press').id)},wait:120,sel:()=>[$q('.sheet .sh-t'),$q('.sheet .exm'),secl('How To Do It'),...[...document.querySelectorAll('.sheet .exsteps li')]],t:'How to do it',d:'Every exercise shows the muscles it works, step-by-step technique, your progress, and a button to add it to a routine.'},
+ {c:'Library',go:()=>{V.libSeg='exercises';tBase('lib');ACT.wdet(exByName('Barbell Bench Press').id)},wait:160,sel:()=>[$q('.sheet .exm'),secl('How To Do It'),...[...document.querySelectorAll('.sheet .exsteps li')]],t:'How to do it',d:'Every exercise shows the muscles it works, step-by-step technique, your progress, and a button to add it to a routine.'},
  {c:'Settings',go:()=>tBase('home'),sel:()=>[...document.querySelectorAll('.greet>*')],dock:'bottom',t:'Photo, backup and settings',d:'Tap your initial to add a photo. The cloud saves a backup to iCloud Drive and lights up after a week without one. The gear opens settings, where you can replay this tour.'},
  {c:'Done',go:()=>tBase('home'),t:'You’re ready',d:'Tap the activity bar and pick a workout to start. You can replay this tour any time from Settings.',end:'Let’s Go'}];
 function tSteps(){return TOUR.filter(st=>!st.demo||!S.session||(S.session&&S.session.demo)).filter(st=>!st.demo||tDemoDay())}
@@ -4233,40 +4239,86 @@ function tourPaint(st,L){const w=tWrap(),H=window.innerHeight,W=window.innerWidt
     if(!els.length)return {R_:null,ok:true,n:0};if(st.round)return {R_:tUnion(els),ok:true,n:1};
     const sc=tScroller(els[0]),full=tUnion(els),r0=tBox(els[0]),fits=full&&full.b-full.t<=hi-lo;
     if(sc&&(r0.top<lo||(fits?full.b>hi:r0.top>lo+40))){const before=sc.scrollTop;sc.scrollTop+=fits?(full.t-lo-((hi-lo)-(full.b-full.t))/2):(r0.top-lo-4)}
-    const keep=[];for(const e of els){const r=tBox(e);if(r.top>=lo-2&&r.bottom<=hi+2)keep.push(e);else if(keep.length)break}
-    let R_=tUnion(keep);if(R_){R_.t=Math.max(R_.t,lo);R_.b=Math.min(R_.b,hi)}return {R_,ok:keep[0]===els[0],n:keep.length}};
+    const sb=sc?sc.getBoundingClientRect():null,lo2=sb?Math.max(lo,sb.top+14):lo,hi2=sb?Math.min(hi,sb.bottom-14):hi;
+    const keep=[];for(const e of els){const r=tBox(e);if(r.top>=lo2-2&&r.bottom<=hi2+2)keep.push(e);else if(keep.length)break}
+    let R_=tUnion(keep);if(R_){R_.t=Math.max(R_.t,lo2);R_.b=Math.min(R_.b,hi2)}return {R_,ok:keep[0]===els[0],n:keep.length}};
   let res=lay(dock);if(!res.ok&&dock!=='mid'&&!st.dock){const alt=dock==='top'?'bottom':'top',r2=lay(alt);if(r2.ok||r2.n>res.n)res=r2;else res=lay(dock)}
   const R_=res.R_,h=w.querySelector('.tourh');
   if(R_&&R_.b-R_.t>16){const pad=st.pad||(st.round?7:12),l=Math.max(6,R_.l-pad),r=Math.min(W-6,R_.r+pad);h.classList.remove('none');Object.assign(h.style,{left:l+'px',top:(R_.t-pad)+'px',width:(r-l)+'px',height:(R_.b-R_.t+pad*2)+'px',borderRadius:st.round?'50%':'18px'})}
   else{h.classList.add('none');Object.assign(h.style,{left:W/2+'px',top:H/2+'px',width:'0px',height:'0px'})}
   if(st.dim){const dm=$q(st.dim);if(dm)dm.classList.add('tdim')}
-  if(st.anim==='logo')tLogoDemo(V.tour);
+  if(st.anim&&TDEMOS[st.anim])TDEMOS[st.anim](V.tour);
   const ring=w.querySelector('.tring');ring.className='tring';const pt=st.pulse?$q(st.pulse):null;if(pt)pt.classList.add('tpulse');
   
 }
-/* tour: animated demo of the logo menu (tap to open, or press-hold-slide) */
+/* tour: animated demos (a ghost finger that actually drives the app) */
 let TANIM=0;
-function tAnimStop(){TANIM++;const f=$q('#tourw .tfing');if(f)f.remove();const l=$q('#tourw .tfl');if(l)l.remove();try{window.LN&&LN.close()}catch(e){}}
-function tLogoDemo(n){const tok=++TANIM,w=tWrap(),b=$q('.lnav .lnlogo');if(!b||!window.LN)return;
-  const alive=()=>tok===TANIM&&V.tour===n&&$q('#tourw'),wait=ms=>new Promise(r=>setTimeout(r,ms));
-  const f=document.createElement('div');f.className='tfing';const lb=document.createElement('div');lb.className='tfl';w.appendChild(f);w.appendChild(lb);
-  const at=(x,y,ms)=>{f.style.transition=ms?`transform ${ms}ms cubic-bezier(.4,0,.2,1),opacity .25s`:'none';f.style.transform=`translate(${x-23}px,${y-23}px)`};
-  const label=(t,x,y)=>{lb.textContent=t;lb.style.transform=`translate(${x}px,${y}px)`;lb.classList.add('on')};
-  const press=on=>f.classList.toggle('dn',on);
-  const itemC=k=>{const p=LN.items().find(e=>e.dataset.k===k);if(!p)return null;const r=p.getBoundingClientRect();return [r.left+Math.min(70,r.width/2),(r.top+r.bottom)/2,p]};
-  (async()=>{while(alive()){const r=b.getBoundingClientRect(),lx=r.left+r.width/2,ly=r.top+r.height/2;
-      // 1. Tap, then tap a page
-      at(lx+70,ly+30,0);f.classList.remove('on');await wait(60);f.classList.add('on');label('Tap',r.right+14,ly-16);at(lx,ly,520);await wait(620);if(!alive())break;
-      press(true);await wait(160);LN.open();press(false);await wait(950);if(!alive())break;
-      let c=itemC('goals');if(c){at(c[0],c[1],560);await wait(640);press(true);c[2].classList.add('hov');await wait(220);press(false);await wait(260);c[2].classList.remove('hov')}
-      LN.close();f.classList.remove('on');await wait(900);if(!alive())break;
-      // 2. Press, hold and slide
-      at(lx+70,ly+30,0);await wait(40);f.classList.add('on');label('Press, hold & slide',r.right+14,ly-16);at(lx,ly,520);await wait(620);if(!alive())break;press(true);await wait(220);LN.open();await wait(380);
-      const tgt=itemC('prog');if(tgt){const y0=ly,y1=tgt[1],x1=tgt[0],t0=performance.now(),D=1300;
-        await new Promise(res=>{const step=now=>{if(!alive())return res();const k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,y=y0+(y1-y0)*e,x=lx+(x1-lx)*Math.min(1,e*1.4);at(x,y,0);LN.hover(y);if(k<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
-        await wait(650)}
-      press(false);LN.close();f.classList.remove('on');await wait(1100)}
-    f.remove();lb.remove()})()}
+function tAnimStop(){TANIM++;document.querySelectorAll('#tourw .tfing,#tourw .tfl').forEach(e=>e.remove());try{window.LN&&LN.close()}catch(e){}}
+function tFinger(n){const tok=++TANIM,w=tWrap(),f=document.createElement('div'),lb=document.createElement('div');f.className='tfing';lb.className='tfl';w.appendChild(f);w.appendChild(lb);
+  const F={alive:()=>tok===TANIM&&V.tour===n&&!!$q('#tourw'),wait:ms=>new Promise(r=>setTimeout(r,ms)),
+    at(x,y,ms){f.style.transition=ms?`transform ${ms}ms cubic-bezier(.4,0,.2,1),opacity .25s`:'opacity .25s';f.style.transform=`translate(${x-23}px,${y-23}px)`},
+    show(){f.classList.add('on')},hide(){f.classList.remove('on')},press(on){f.classList.toggle('dn',on)},
+    label(t,x,y){if(!t){lb.classList.remove('on');return}lb.textContent=t;lb.style.transform=`translate(${x}px,${y}px)`;lb.classList.add('on')},
+    c(el){const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},
+    async to(el,ms=480){if(!el)return false;const [x,y]=F.c(el);F.at(x,y,ms);await F.wait(ms+60);return true},
+    async tap(el,act){if(!el||!F.alive())return;await F.to(el);F.press(true);await F.wait(150);F.press(false);if(act)act();else if(el.click)el.click();else el.dispatchEvent(new MouseEvent('click',{bubbles:true}));await F.wait(120)},
+    async drag(x0,y0,x1,y1,ms,each){F.at(x0,y0,0);await F.wait(30);F.press(true);await F.wait(120);const t0=performance.now();
+      await new Promise(res=>{const st=now=>{if(!F.alive())return res();const k=Math.min(1,(now-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,x=x0+(x1-x0)*e,y=y0+(y1-y0)*e;F.at(x,y,0);if(each)each(x,y,e);if(k<1)requestAnimationFrame(st);else res()};requestAnimationFrame(st)});
+      await F.wait(120);F.press(false)},
+    done(){f.remove();lb.remove()}};
+  return F}
+const tGo=k=>{if(k==='lib')V.libSeg='routines';V.sub=null;V.stack=[];V.tool=null;ACT.tab(k)};
+const TDEMOS={
+  // Tap the logo, then tap a page — and actually go there
+  async logotap(n){const F=tFinger(n);const L=['prog','goals','tools','lib','home'];let i=0;
+    while(F.alive()){const b=$q('.lnav .lnlogo');if(!b)break;const r=b.getBoundingClientRect(),[lx,ly]=F.c(b);
+      F.at(lx+70,ly+40,0);await F.wait(40);F.show();F.label('Tap',r.right+14,ly-16);await F.tap(b,()=>LN.open());await F.wait(650);if(!F.alive())break;
+      const k=L[i++%L.length],it=LN.items().find(e=>e.dataset.k===k);
+      if(it){await F.to(it,520);F.press(true);it.classList.add('pick');await F.wait(170);F.press(false);await F.wait(110);LN.close();tGo(k)}
+      F.hide();F.label('');await F.wait(1500)}
+    F.done()},
+  // Press, hold and slide to a page, let go to go there
+  async logohold(n){const F=tFinger(n);const L=['goals','tools','prog','home'];let i=0;
+    while(F.alive()){const b=$q('.lnav .lnlogo');if(!b)break;const r=b.getBoundingClientRect(),[lx,ly]=F.c(b);
+      F.at(lx+70,ly+40,0);await F.wait(40);F.show();F.label('Press, hold & slide',r.right+14,ly-16);await F.to(b,520);if(!F.alive())break;
+      F.press(true);await F.wait(260);LN.open();await F.wait(360);const k=L[i++%L.length],it=LN.items().find(e=>e.dataset.k===k);
+      if(it){const [ix,iy]=F.c(it),t0=performance.now(),D=1100,x1=Math.min(ix,it.getBoundingClientRect().left+70);
+        await new Promise(res=>{const st=now=>{if(!F.alive())return res();const q=Math.min(1,(now-t0)/D),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2,y=ly+(iy-ly)*e;F.at(lx+(x1-lx)*Math.min(1,e*1.4),y,0);LN.hover(y);if(q<1)requestAnimationFrame(st);else res()};requestAnimationFrame(st)});
+        await F.wait(500);if(!F.alive())break;F.press(false);it.classList.add('pick');await F.wait(130);LN.close();tGo(k)}
+      F.hide();F.label('');await F.wait(1500)}
+    F.done()},
+  // Slide the weight wheel side to side
+  async wheel(n){const F=tFinger(n);let dir=1;
+    while(F.alive()){const w=$q('#sp .whl[data-wh=w]'),on=w&&w.querySelector('.whi.on');if(!on)break;const [x,y]=F.c(on),step=(on.nextElementSibling?F.c(on.nextElementSibling)[0]-x:106)*2;
+      F.show();F.label(dir>0?'Slide for heavier':'Slide back for lighter',16,w.getBoundingClientRect().bottom+8);F.at(x+dir*80,y,0);await F.wait(260);
+      w.scrollBy({left:dir*step,behavior:'smooth'});await F.drag(x+dir*80,y,x-dir*90,y,650);F.hide();await F.wait(1100);dir=-dir}
+    F.done()},
+  // Tap the yellow number and type a weight
+  async type(n){const F=tFinger(n);
+    while(F.alive()){const on=$q('#sp .whl[data-wh=w] .whi.on');if(!on)break;F.at(F.c(on)[0]+60,F.c(on)[1]+50,0);await F.wait(40);F.show();{const rr=on.getBoundingClientRect();F.label('Tap to type it',rr.right+12,rr.top+rr.height/2-16)}
+      await F.tap(on,()=>ACT.typew());await F.wait(550);F.label('');
+      for(const k of ['1','0','5']){const key=[...document.querySelectorAll('#sheet [data-a=npk]')].find(e=>e.dataset.x===k);await F.tap(key)}
+      await F.wait(300);await F.tap($q('#sheet [data-a=numok]'));F.hide();await F.wait(1600)}
+    F.done()},
+  // Tap plates onto the bar, tap a plate on the bar to take it off
+  async plates(n){const F=tFinger(n);
+    while(F.alive()){const st=cur();if(st){st.p=[];setW(st);RS()}await F.wait(350);F.show();
+      for(const p of ['45','25']){F.label('Tap a plate to load both sides',16,($q('#sp .plates')||{getBoundingClientRect:()=>({bottom:500})}).getBoundingClientRect().bottom+8);await F.tap($q(`#sp .ppl[data-x="${p}"]`));await F.wait(500)}
+      F.label('Tap one on the bar to take it off',16,$q('#sp .plates').getBoundingClientRect().bottom+8);const bp=[...document.querySelectorAll('#sp g.bp')].pop();await F.tap(bp);F.hide();F.label('');await F.wait(1500)}
+    F.done()},
+  // Slide the reps wheel, then rate effort
+  async reps(n){const F=tFinger(n);let dir=1;
+    while(F.alive()){const w=$q('#sp .whl[data-wh=r]'),on=w&&w.querySelector('.whi.on');if(!on)break;const [x,y]=F.c(on),step=(on.nextElementSibling?F.c(on.nextElementSibling)[0]-x:90);
+      F.show();F.at(x+dir*70,y,0);await F.wait(220);w.scrollBy({left:dir*step,behavior:'smooth'});await F.drag(x+dir*70,y,x-dir*70,y,520);await F.wait(500);
+      const rb=$q(`#sp .rirr [data-a=rir][data-x="${dir>0?1:2}"]`);await F.tap(rb);F.hide();await F.wait(1300);dir=-dir}
+    F.done()},
+  // Log the set, then adjust the rest timer
+  async logrest(n){const F=tFinger(n);let k=0;
+    while(F.alive()&&k++<3){const lg=$q('#sp .lgA');if(!lg)break;F.at(F.c(lg)[0],F.c(lg)[1]+60,0);await F.wait(40);F.show();F.label('Log the set',16,lg.getBoundingClientRect().top-44);
+      await F.tap(lg);await F.wait(900);const rt=$q('#sp .lgB');F.label('Tap the timer to adjust rest',16,(rt||lg).getBoundingClientRect().top-44);
+      if(rt){await F.tap(rt);await F.wait(700);const plus=[...document.querySelectorAll('.rbar [data-a=radj]')].find(e=>+e.dataset.x>0);if(plus){await F.tap(plus);await F.wait(500);await F.tap(plus)}await F.wait(700);const rt2=$q('#sp .lgB');if(rt2&&V.rbar)await F.tap(rt2)}
+      F.hide();F.label('');await F.wait(1500)}
+    F.done()}};
 function tTgt(t){try{return typeof t==='function'?t():$q(t)}catch(e){return null}}
 let TBUSY=false;
 function tourNext(d){if(TBUSY)return;const L=tSteps(),st=L[V.tour],w=$q('#tourw');const go=()=>{TBUSY=false;document.querySelectorAll('.tpulse,.tpress').forEach(e=>e.classList.remove('tpulse','tpress'));V.tour=Math.max(0,V.tour+d);tourShow()};
@@ -4466,14 +4518,14 @@ function muscleHtml(mg){const n=weekSets()[mg]||0;const cap=mg.replace(/\b\w/g,c
   <div class="secl">Suggested Exercises${S.session?' · add to '+esc(S.session.name):''}</div>${sug.map(e=>`<div class="li" style="cursor:default"><div class="g"><div class="tt">${esc(e.name)}</div><div class="sb">${EQN[e.eq]||e.type}</div></div><button class="addp" data-a="bmadd" data-x="${e.id}">${S.session?'+ ADD':'START'}</button></div>`).join('')}`}
 
 /* ===== tools ===== */
-const TOOLS=[['calc','One-Rep Max Calculator','Estimate a max from any set','calc'],['plates','Plate Calculator','Load a target weight or add up a bar','dumb'],['pct','Percentage & RPE Chart','Working weights from your 1RM','log'],['interval','Circuit Timer','EMOM, Tabata, AMRAP & custom','watch'],['strength','Strength Score','Your lifts vs. bodyweight + DOTS','trophy'],['program','Program Builder','Generate a 5/3/1 routine','cal'],['convert','lb / kg Converter','Quick conversions & plate math','rep'],['hrz','Heart Rate Zones','Your five training zones','pulse'],['pace','Pace Calculator','Pace, finish times & race predictions','gauge'],['runwalk','Run / Walk Program','8 weeks to a 25-minute run','runner'],['classes','Class Planner','Your weekly classes, one-tap logging','cal'],['pass','Class Pass','Credits left and expiry dates','ticket'],['flow','Build a Flow','Make your own guided session','flow'],['stretch','Stretch Timer','Timed holds with side switches','stretch'],['breath','Breathing Pacer','Box, 4-7-8 and calm breathing','breath'],['warm','Warm-Up Sets','Ramp-up sets and plates for any weight','ramp'],['cal','Calories Burned','Estimates for classes, cardio and lifting','flame'],['sw','Stopwatch','Laps and splits for runs and swims','clock'],['bf','Body Fat Estimate','Tape-measure method, no calipers','scale']];
+const TOOLS=[['calc','1RM & Percentages','Estimate a max, working weights and RPE','calc'],['plates','Plate Calculator','Load a target weight or add up a bar','dumb'],['pct','Percentage & RPE Chart','Working weights from your 1RM','log'],['interval','Timers','Circuits, EMOM, Tabata and a stopwatch','watch'],['strength','Strength Score','Your lifts vs. bodyweight + DOTS','trophy'],['program','Program Builder','Generate a 5/3/1 routine','cal'],['convert','lb / kg Converter','Quick conversions & plate math','rep'],['hrz','Heart Rate Zones','Your five training zones','pulse'],['pace','Pace Calculator','Pace, finish times & race predictions','gauge'],['runwalk','Run / Walk Program','8 weeks to a 25-minute run','runner'],['classes','Classes','Planner, class pass and your own flows','cal'],['pass','Class Pass','Credits left and expiry dates','ticket'],['flow','Build a Flow','Make your own guided session','flow'],['stretch','Stretch Timer','Timed holds with side switches','stretch'],['breath','Breathing Pacer','Box, 4-7-8 and calm breathing','breath'],['warm','Warm-Up Sets','Ramp-up sets and plates for any weight','ramp'],['cal','Calories Burned','Estimates for classes, cardio and lifting','flame'],['sw','Stopwatch','Laps and splits for runs and swims','clock'],['bf','Body Fat Estimate','Tape-measure method, no calipers','scale']];
 function availPlates(){const inv=S.inv&&S.inv[U()];const all=PLATES[U()];return inv&&inv.length?all.filter(p=>inv.includes(p)):all}
 function rnd(x){const s=U()==='lb'?5:2.5;return Math.round(x/s)*s}
 const RPET=[100,95.5,92.2,89.2,86.3,83.7,81.1,78.6,76.2,73.9,70.7,68];
 function rpePct(reps,rpe){const e=reps+(10-rpe)-1;if(e<=0)return 100;const i=Math.floor(e),f=e-i;const g=k=>k<RPET.length?RPET[k]:RPET[RPET.length-1]-2.6*(k-RPET.length+1);return g(i)+(g(i+1)-g(i))*f}
 function bigLifts(){return [['Squat','Barbell Back Squat'],['Bench','Barbell Bench Press'],['Deadlift','Deadlift'],['OHP','Overhead Press']].map(([k,n])=>{const e=S.exercises.find(x=>x.name===n);return {k,n,e,b:e?bests(e.id):{e:0,n:0}}})}
 function dots(totalKg,bwKg,sex){const c=sex==='f'?[-57.96288,13.6175032,-.1126655495,.0005158568,-.0000010706]:[-307.75076,24.0900756,-.1918759221,.0007391293,-.000001093];const b=Math.min(Math.max(bwKg,40),sex==='f'?150:210);const d=c[0]+c[1]*b+c[2]*b*b+c[3]*b**3+c[4]*b**4;return totalKg*500/d}
-function toolWrap(title,body){return `<div class="calcscr toolscr"><div class="bgfx"></div><header class="hd" style="background:none"><div class="hl"><button class="bkb" data-a="toolx" aria-label="Back">${ic('back',2.4)}</button></div><h1>${title}</h1><div class="hr"></div></header><div class="tbody">${body}</div></div>`}
+function toolWrap(title,body){return `<div class="calcscr toolscr"><div class="bgfx"></div><header class="hd" style="background:none"><div class="hl"><button class="bkb" data-a="toolx" aria-label="Back">${ic('back',2.4)}</button></div><h1>${title}</h1><div class="hr"></div></header>${famSw(V.tool)}<div class="tbody">${body}</div></div>`}
 function renderTool(){const t=V.tool;
  if(t==='hrz')return hrHtml();if(t==='pace')return paceHtml();if(t==='runwalk')return rwHtml();if(t==='stretch')return strHtml();if(t==='flow')return flowHtml();if(t==='breath')return brHtml();if(t==='classes')return clsHtml();if(t==='pass')return passHtml();if(t==='warm')return warmHtml();if(t==='sw')return swHtml();if(t==='bf')return bfHtml();if(t==='program')return pgHtml();if(t==='cal')return calHtml();
  if(t==='plates'){const P=V.pt,tot=bar()+2*sum(P.p),cnt={};P.p.forEach(x=>cnt[x]=(cnt[x]||0)+1);const av=availPlates();
@@ -4783,6 +4835,7 @@ const ACT={
   bmstart:x=>{const sug=muscleSuggest(x,4);if(!sug.length)return;if(S.session){closeSheet();toast('Finish or discard your current workout first');return}closeSheet();S.session={id:uid(),rid:null,did:null,name:x.replace(/\b\w/g,c=>c.toUpperCase())+' Focus',start:Date.now(),items:sug.map(e=>mkItem(e.id,3)),i:0,s:0,rest:null};V.inSession=true;V.ov=false;V.animIn=true;save();render();V.animIn=false},
   tool:x=>{S.seenT=S.seenT||[];if(!S.seenT.includes(x)){S.seenT.push(x);save()}V.fe=null;V.cf=null;V.pf2=null;if(x==='calc'){ACT.calc();return}V.tool=x;if(x==='plates')V.pt=V.pt||{p:[],tgt:''};if(x==='pct'){V.pc=V.pc||{orm:'',mode:'pct'}}if(x==='interval')V.it=V.it||{mode:'emom',emom:60,work:40,rest:20,rounds:10,run:false,phase:'work',round:1,left:null};if(x==='program')V.pb=V.pb||{};render()},
   toolx:()=>{V.tool=null;render()},
+  tfam:x=>{if(x==='calc'){V.tool=null;ACT.calc();return}V.calc=null;ACT.tool(x)},
   tplate:x=>{const p=+x,P=V.pt,now=Date.now();P.miss=0;const rm=()=>{const k=P.p.lastIndexOf(p);if(k>=0)P.p.splice(k,1)};if(lastTap.p===p&&now-lastTap.t<350){rm();rm();lastTap={p:null,t:0}}else{P.p.push(p);P.p.sort((a,b)=>b-a);lastTap={p,t:now}}render()},
   tprm:(x,el)=>{if(V.rmBusy)return;const go=()=>{V.rmBusy=false;V.pt.p.splice(+x,1);V.pt.miss=0;render()};if(el&&el.classList&&el.getBBox){V.rmBusy=true;el.classList.add('out');setTimeout(go,200)}else go()},
   tload:()=>{const t=parseFloat($('#ptgt').value);if(!t||t<bar()){toast('Enter a weight above the bar ('+fmt(bar())+')');return}const P=V.pt;P.tgt=t;P.p=greedy((t-bar())/2);P.miss=Math.round((t-(bar()+2*sum(P.p)))*100)/100;render()},
