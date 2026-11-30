@@ -301,7 +301,7 @@ em{font-style:normal;font-size:12px;font-weight:600;color:var(--mute)}em.up{colo
 .greet{position:relative}
 .bkic{position:absolute;left:16px;top:calc(var(--sat) + 18px);height:36px;min-width:36px;padding:0 9px;border-radius:999px;display:flex;align-items:center;gap:6px;color:var(--mute);background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .bkic .i{width:20px;height:20px}.bkic span{font-size:11px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
-.bkic.due{color:var(--pk);border-color:rgba(var(--pkr),.5);background:rgba(var(--pkr),.1)}.bkic.due::after{content:"";position:absolute;top:-2px;left:26px;width:8px;height:8px;border-radius:50%;background:var(--pk);box-shadow:0 0 0 2px var(--bot)}
+.bkic.cs.synced{color:var(--pk)}.bkic.cs.syncing .i{animation:cspul 1.1s ease-in-out infinite}.bkic.cs.error{color:var(--mute)}@keyframes cspul{50%{opacity:.35}}.bkic.due{color:var(--pk);border-color:rgba(var(--pkr),.5);background:rgba(var(--pkr),.1)}.bkic.due::after{content:"";position:absolute;top:-2px;left:26px;width:8px;height:8px;border-radius:50%;background:var(--pk);box-shadow:0 0 0 2px var(--bot)}
 .bcomp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.bcomp>div{display:flex;flex-direction:column}.bcomp span{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.bcomp b{font-size:24px;font-weight:300;color:var(--num)}.bcomp b small{font-size:12px;color:var(--mute)}.bcomp em{font-size:11px}
 .proj{margin:0 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 12px}.proj>div{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.proj>div:last-child{border:0}
 .proj .pr0 span{font-size:10px;letter-spacing:.06em;color:var(--mute);text-transform:uppercase;text-align:right}.proj .pr0 span:first-child{text-align:left}.proj span{color:var(--soft)}.proj b{text-align:right;font-weight:600}.proj b small{font-size:10px;color:var(--mute)}.proj b.pos{color:#5fe39a}.proj b.neg{color:#ff8c8c}
@@ -1322,7 +1322,7 @@ let CB=null,PICK=null,PICKM=null;
 function openSheet(html){closeSheet();const d=document.createElement('div');d.className='shwrap';d.id='sheet';d.innerHTML=`<div class="shbg" data-a="close"></div><div class="sheet"><div class="grab"></div><div id="shc">${html}</div></div>`;document.body.appendChild(d);figMountSheet();requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('in')))}
 function refreshSheet(html){const c=$('#shc');if(c){c.innerHTML=html;figMountSheet()}if(V.bx)bxRender()}
 function lnQoff(){const n=document.querySelector('.lnav.qopen');if(n){n.classList.remove('qopen');const f=n.querySelector('.lfi');if(f)f.setAttribute('aria-label',S.session?'Resume workout':'Start the next workout')}}
-function closeSheet(){lnQoff();const d=$('#sheet');if(d)d.remove()}
+function closeSheet(){V.cloudSh=0;lnQoff();const d=$('#sheet');if(d)d.remove()}
 function confirmSheet(msg,fn,label='Confirm',safe=false){CB=fn;openSheet(`<div class="sh-t center">${esc(msg)}</div><button class="pkb" data-a="cbok" ${safe?'':'style="background:#c22b55"'}>${label}</button><button class="olb" data-a="close">Cancel</button>`)}
 function numSheet(title,val,fn,int){CB=fn;const v=(val===''||val==null||isNaN(+val))?'':String(+val);V.num={s:v,fresh:true,int:!!int};
   const k=x=>`<button class="npb" data-a="npk" data-x="${x}" aria-label="${x==='b'?'Delete':x}">${x==='b'?'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11v12H9l-6-6z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>':x}</button>`;
@@ -1379,9 +1379,9 @@ function renderTabs(){if(V.inSession)return '';const s=S.session;let t,sub,a;
 
 /* home */
 function renderHome(){
-  const bkDue=S.history.length>0&&(!S.lastBackup||Date.now()-S.lastBackup>7*864e5);
+  const cl=cloudOn(),bkDue=!cl&&S.history.length>0&&(!S.lastBackup||Date.now()-S.lastBackup>7*864e5);
   const dt=new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
-  let h=`<div class="greet hg1"><button class="bkic ${bkDue?'due':''}" data-a="bkfile" aria-label="${bkDue?'Back up to iCloud (due)':'Back up to iCloud'}">${ic('cloud')}</button><div class="hgc"><div><label class="av ${S.avatar?'ph':''}" aria-label="Change profile photo" ${S.avatar?`style="background-image:url(${S.avatar})"`:''}>${S.avatar?'':esc((S.name||'?')[0].toUpperCase())}<input type="file" accept="image/*" id="avin" style="display:none"></label><span>Hi${S.name?', '+esc(S.name):''}</span></div></div><button class="gearb" data-a="tab" data-x="more" aria-label="Settings">${ic('gear')}</button></div>`;
+  let h=`<div class="greet hg1">${cl?`<button class="bkic cs ${NATCLOUD.state}" data-a="cloudinfo" aria-label="iCloud sync: ${cloudLine()}">${ic('cloud')}</button>`:`<button class="bkic ${bkDue?'due':''}" data-a="${NATIVE&&NATCLOUD?'cloudinfo':'bkfile'}" aria-label="${bkDue?'Back up to iCloud (due)':'Back up to iCloud'}">${ic('cloud')}</button>`}<div class="hgc"><div><label class="av ${S.avatar?'ph':''}" aria-label="Change profile photo" ${S.avatar?`style="background-image:url(${S.avatar})"`:''}>${S.avatar?'':esc((S.name||'?')[0].toUpperCase())}<input type="file" accept="image/*" id="avin" style="display:none"></label><span>Hi${S.name?', '+esc(S.name):''}</span></div></div><button class="gearb" data-a="tab" data-x="more" aria-label="Settings">${ic('gear')}</button></div>`;
   h+=homeWeek();
   h+=cycChip();
   const top=`<div class="hhead">${h}</div>`;h=`<section class="hsec" data-p="0" aria-label="Today">`;
@@ -1985,7 +1985,7 @@ function logIntervals(T){const secs=T.n*T.w+(T.n-1)*T.r;if(secs<60)return;const 
   else{S.history.unshift({id:uid(),name:'Intervals',date:Date.now()-secs*1000,dur:secs,entries:[{exId:e.id,sets:[set]}]});save();toast(`Logged ${Math.round(secs/60)} min of cardio`)}}
 
 /* ===== close your stack ===== */
-const APPV='2.47';
+const APPV='2.48';
 let SBARS=[['show','Show Up'],['lift','Lift'],['move','Move'],['cardio','Cardio'],['beat','Beat It']];
 function G(){return Object.assign({sets:15,move:45,cardio:20,weekCardio:150,train:30,steps:8000,mobility:10,water:8,sleep:7,mindful:10},S.goals||{})}
 
@@ -5041,8 +5041,14 @@ function fitH(){const de=document.documentElement,st=navigator.standalone||match
   if(st&&innerHeight>innerWidth&&sh>h&&sh-h<160&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))h=sh;
   de.style.setProperty('--fh',h+'px');de.classList.toggle('fixgap',h>innerHeight)}
 fitH();addEventListener('resize',fitH);
-setTimeout(()=>{if(S.onboarded===false&&!S.session){V.ob=0;obOpen()}impCheck();bkNudge()},50);
-function bkNudge(){const n=new Date();if(V.ob!=null||V.imp||n.getDay()!==0||!S.history.length)return;if(S.lastBackup&&Date.now()-S.lastBackup<7*864e5)return;if(S.bkNudge===ymd(n))return;S.bkNudge=ymd(n);save();openSheet(`<div class="sh-t">Weekly backup<div class="xs mute" style="font-weight:400;margin-top:2px">${S.lastBackup?'Last backup was '+Math.floor((Date.now()-S.lastBackup)/864e5)+' days ago':'You haven’t backed up yet'}. Your data only lives on this phone, so a quick copy to iCloud keeps it safe.</div></div><button class="pkb" data-a="bknow">Back Up Now</button><button class="lnk sm" data-a="close" style="display:block;margin:12px auto 0">LATER</button>`)}addEventListener('orientationchange',()=>setTimeout(fitH,300));addEventListener('pageshow',fitH);
+setTimeout(()=>{if(S.onboarded===false&&!S.session){V.ob=0;obOpen()}impCheck();bkNudge();nat('cready')},50);
+var NATCLOUD=null;
+function cloudOn(){return !!(NATIVE&&NATCLOUD&&NATCLOUD.state!=='off')}
+function cloudAgo(t){if(!t)return '';const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
+function cloudLine(){const c=NATCLOUD||{};return c.state==='syncing'?'Syncing…':c.state==='error'?'Couldn’t reach iCloud, will retry':c.state==='off'?'Off: not signed in to iCloud':c.at?'Synced '+cloudAgo(c.at):'On'}
+function cloudSheet(){const c=NATCLOUD||{},on=c.state!=='off';return `<div class="sh-t">iCloud sync<div class="xs mute" style="font-weight:400;margin-top:4px">${esc(cloudLine())}</div></div><div class="shp"><p class="xs mute" style="margin:0 0 14px;line-height:1.5">${on?'Bars saves everything to your private iCloud automatically. On a new iPhone, sign in with the same Apple ID and open Bars to get it all back.':'Sign in to iCloud in iPhone Settings, then turn on iCloud for Bars, and your workouts will sync automatically.'}</p>${on?'<button class="pkb" data-a="cloudnow">Sync Now</button>':''}<button class="lnk sm" data-a="bkfile" style="display:block;margin:14px auto 0">SAVE A BACKUP FILE</button></div>`}
+window.natCloud=function(o){const prev=NATCLOUD&&NATCLOUD.state;NATCLOUD=o||null;if(V.cloudSh&&$('#shc'))$('#shc').innerHTML=cloudSheet();const b=$q('.bkic');if(b&&V.tab==='home'&&!V.sub&&prev!==(o&&o.state))render();else if(b&&o){b.classList.remove('synced','syncing','error','off');b.classList.add(o.state);b.setAttribute('aria-label','iCloud sync: '+cloudLine())}};
+function bkNudge(){const n=new Date();if(NATIVE&&!window.__bkWaited){window.__bkWaited=1;setTimeout(bkNudge,3500);return}if(cloudOn())return;if(V.ob!=null||V.imp||n.getDay()!==0||!S.history.length)return;if(S.lastBackup&&Date.now()-S.lastBackup<7*864e5)return;if(S.bkNudge===ymd(n))return;S.bkNudge=ymd(n);save();openSheet(`<div class="sh-t">Weekly backup<div class="xs mute" style="font-weight:400;margin-top:2px">${S.lastBackup?'Last backup was '+Math.floor((Date.now()-S.lastBackup)/864e5)+' days ago':'You haven’t backed up yet'}. Your data only lives on this phone, so a quick copy to iCloud keeps it safe.</div></div><button class="pkb" data-a="bknow">Back Up Now</button><button class="lnk sm" data-a="close" style="display:block;margin:12px auto 0">LATER</button>`)}addEventListener('orientationchange',()=>setTimeout(fitH,300));addEventListener('pageshow',fitH);
 
 /* actions */
 let lastTap={p:null,t:0};
@@ -5288,7 +5294,9 @@ const ACT={
   bodysave:()=>{const o={id:uid(),date:Date.now()};let any=false;const ln=parseFloat($('#b_lean').value);if(!isNaN(ln)&&ln>0&&ln<100&&!(parseFloat($('#b_bf').value)>0))$('#b_bf').value=Math.round((100-ln)*10)/10;['bw','bf','waist','chest','arm','thigh','hips','neck'].forEach(k=>{const v=parseFloat($('#b_'+k).value);if(!isNaN(v)&&v>0){o[k]=v;any=true}});if(!any){toast('Enter at least one value');return}S.body.unshift(o);closeSheet();RS();toast('Logged')},
   bodyhist:()=>openSheet(`<div class="sh-t">Body History</div><div style="border-top:1px solid var(--line)">${S.body.map(b=>`<div class="li" data-sw="b|${b.id}" style="cursor:default"><div class="g"><div class="tt">${dlong(b.date)}</div><div class="sb">${[b.bw&&`${b.bw} ${U()}`,b.bf&&`${b.bf}% BF`,b.waist&&`waist ${b.waist}`,b.chest&&`chest ${b.chest}`,b.arm&&`arms ${b.arm}`,b.thigh&&`thighs ${b.thigh}`,b.hips&&`hips ${b.hips}`,b.neck&&`neck ${b.neck}`].filter(Boolean).join(' · ')}</div></div><button class="ico" data-a="bodydel" data-x="${b.id}">${ic('x')}</button></div>`).join('')||'<div class="empty sm">Nothing logged yet.</div>'}</div>`),
   bodydel:x=>{S.body=S.body.filter(b=>b.id!==x);save();refreshSheet('');ACT.bodyhist();render()},
-  bkfile:()=>backupFile(),
+  bkfile:()=>{V.cloudSh=0;backupFile()},
+  cloudinfo:()=>{openSheet(cloudSheet());V.cloudSh=1},
+  cloudnow:()=>{nat('csync');if(NATCLOUD){NATCLOUD.state='syncing';if($('#shc'))$('#shc').innerHTML=cloudSheet()}},
   close:()=>closeSheetAnim(),
   tab:x=>{if(x==='home'&&V.tab!=='home')V.hpg=0;if(x==='log'){x='prog';V.ps='history'}else if(x==='prog'&&V.tab!=='prog'&&!V._keepPs){}V.tool=null;V.bm=null;const same=V.tab===x&&!V.sub&&!V.inSession;V.inSession=false;V.ov=false;V.restOpen=false;V.tab=x;V.sub=null;V.stack=[];if(!same)V.anim='fade';render();scr0()},
   sub:x=>{V.stack.push(V.sub);V.sub=x;V.rEdit=false;V.anim='push';render();scr0()},
