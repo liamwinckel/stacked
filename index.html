@@ -1112,7 +1112,7 @@ main.edout>*{animation:edOut .15s ease forwards}main.edin>*{animation:edIn .38s 
 .rdbox{margin:14px 16px 0;padding:12px 16px;border-radius:22px;background:rgba(255,255,255,.045)}.rdbh{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--pk);margin-bottom:4px}.rdbh small{color:var(--mute);font-weight:600}
 .rdrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.rdrow:nth-child(2){border-top:0}.rdrow>div{flex:1}.rdrow b{display:block;font-size:15px}.rdrow span{font-size:12px;color:var(--mute)}
 .rdrow em{font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}.rdrow em.up{color:var(--pk)}.rdrow em.dn{color:#ff8a7a}
-.rd7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:74px;margin-top:6px}.rd7>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:4px}.rd7 i{display:block;background:rgba(255,255,255,.18);border-radius:7px;min-height:3px}.rd7 span{font-size:10px;font-weight:700;color:var(--mute);text-align:center}
+.rd7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:74px;margin-top:6px}.rd7>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.rd7 i{display:block;width:16px;background:rgba(255,255,255,.18);border-radius:8px;min-height:3px}.rd7 span{font-size:10px;font-weight:700;color:var(--mute);text-align:center}
 .payh{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 20px 6px}.paylogo{display:flex;flex-direction:column;gap:5px}.paylogo i{display:block;height:9px;border-radius:5px;background:var(--pk)}
 .payt{font-size:30px;font-weight:800;letter-spacing:-.6px;margin-top:6px}.payt span{color:var(--pk)}.payd{font-size:14px;color:var(--mute)}
 .payfs{margin:12px 16px 0;padding:12px 16px;border-radius:22px;background:rgba(255,255,255,.045);display:flex;flex-direction:column;gap:12px}
@@ -2039,7 +2039,7 @@ function logIntervals(T){const secs=T.n*T.w+(T.n-1)*T.r;if(secs<60)return;const 
   else{S.history.unshift({id:uid(),name:'Intervals',date:Date.now()-secs*1000,dur:secs,entries:[{exId:e.id,sets:[set]}]});save();toast(`Logged ${Math.round(secs/60)} min of cardio`)}}
 
 /* ===== close your stack ===== */
-const APPV='2.53';
+const APPV='2.54';
 let SBARS=[['show','Show Up'],['lift','Lift'],['move','Move'],['cardio','Cardio'],['beat','Beat It']];
 function G(){return Object.assign({sets:15,move:45,cardio:20,weekCardio:150,train:30,steps:8000,mobility:10,water:8,sleep:7,mindful:10},S.goals||{})}
 
@@ -4391,7 +4391,7 @@ function rdySheet(){const r=rdyScore();const row=(t,sub,st)=>`<div class="rdrow"
     ${row('Heart rate variability',d.h!=null?Math.round(d.h)+' ms'+(r.bh?' · usual '+Math.round(r.bh)+' ms':''):'No data',hs)}
     ${row('Resting heart rate',d.r!=null?Math.round(d.r)+' bpm'+(r.br?' · usual '+Math.round(r.br)+' bpm':''):'No data',rr)}
     ${row('Training load',r.l3+' sets in 3 days',ls)}</div>`}
-  h+=`<div class="rdbox"><div class="rdbh">Last 7 days${avg.length?`<small>avg ${Math.round(avg.reduce((a,b)=>a+b.s,0)/avg.length)}</small>`:''}</div><div class="rd7">${days.map((d,i)=>`<div><i style="height:${d.s||0}%;${i===6?'background:var(--pk)':''}"></i><span>${'SMTWTFS'[new Date(d.t).getDay()]}</span></div>`).join('')}</div></div>
+  h+=`<div class="rdbox"><div class="rdbh">Last 7 days${avg.length?`<small>avg ${Math.round(avg.reduce((a,b)=>a+b.s,0)/avg.length)}</small>`:''}</div><div class="rd7">${days.map((d,i)=>`<div><i style="height:${d.s?Math.round(8+Math.max(0,d.s-40)/60*58):3}px;${i===6?'background:var(--pk)':''}"></i><span>${'SMTWTFS'[new Date(d.t).getDay()]}</span></div>`).join('')}</div></div>
   <div class="li" style="cursor:default;border:0"><div class="g"><div class="tt">Adjust today's weights</div><div class="sb">Low days drop to 90%, high days add ${U()==='lb'?'5 lb':'2.5 kg'} to top sets</div></div><button class="tog ${S.rdyAdj!==false?'on':''}" data-a="rdyadj" aria-label="Adjust today's weights"></button></div>
   <div class="xs mute" style="padding:0 20px 18px">Your score compares today with your own last 4 weeks. It's a training guide, not medical advice.</div>`;return h}
 function rdyAuto(s,quiet){const r=isPro()&&S.rdyOn&&S.rdyAdj!==false?rdyScore():null;if(!r)return false;s.rdAdj=1;const l=rdyLvl(r.s)[0];if(l==='norm')return true;
