@@ -382,6 +382,18 @@ input[type=date].inp{color-scheme:dark;min-height:44px}
 .bldw{font-size:11px;padding:3px 8px;border-radius:10px;background:rgba(95,227,154,.12);color:#5fe39a;white-space:nowrap}.bldw.u{background:rgba(255,214,10,.12);color:var(--pk)}
 .rirr{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:6px}.rirr>span{font-size:11px;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}.rirr>div{display:flex;gap:8px}.rirr button{min-width:46px;height:34px;border-radius:17px;border:1px solid var(--line);color:var(--soft);font-weight:600;font-size:14px}.rirr button.on{background:var(--pk);border-color:var(--pk);color:#000}
 .msg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 16px 0}.msc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}.msl{font-size:12px;color:var(--mute)}.msv{display:flex;align-items:baseline;gap:8px;margin:2px 0 4px}.msv b{font-size:22px;font-weight:600}.msv span{font-size:12px;font-weight:700;color:var(--soft)}.msv span.up{color:#5fe39a}.msv span.dn{color:#ff7a7a}.msc svg{width:100%;height:28px;display:block;margin-bottom:4px}
+/* big screens (iPad, iPhone Duo open, Mac): one even background everywhere */
+html.big,html[data-lay="wide"],html[data-lay="two"]{--top:var(--mid);--bot:var(--mid)}
+html.big[data-theme="volt"],html[data-lay="wide"][data-theme="volt"],html[data-lay="two"][data-theme="volt"]{--top:#141416;--mid:#141416;--bot:#141416}
+html.big .setpanel,html[data-lay="wide"] .setpanel,html[data-lay="two"] .setpanel{box-shadow:none}
+html.big .ovbar,html[data-lay="wide"] .ovbar,html[data-lay="two"] .ovbar{background:var(--bot)!important}
+html.big #app,html[data-lay="wide"] #app,html[data-lay="two"] #app{box-shadow:none}
+html[data-lay="two"] .hsec[data-p="0"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:22px;align-items:stretch;padding-left:20px;padding-right:20px}
+html[data-lay="two"] .hsec[data-p="0"] .hrow{display:flex;flex-direction:column;gap:12px;margin:0;height:auto}
+html[data-lay="two"] .hsec[data-p="0"] .hrow .hup{flex:1;margin:0;width:auto}
+html[data-lay="two"] .hsec[data-p="0"] .hbars{display:flex;flex-direction:column;justify-content:center;margin:0;height:100%}
+html[data-lay="two"] .hsec[data-p="0"] .hbw{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+html[data-lay="two"] .hsec[data-p="0"] .hb{height:auto;min-height:44px;flex:1;max-height:72px}
 /* adaptive layout */
 html[data-lay="two"] #app{max-width:1240px}
 html[data-lay="two"] .tabs,html[data-lay="two"] .ovbar,html[data-lay="two"] .sheet{max-width:680px}
@@ -2148,7 +2160,7 @@ function logIntervals(T){const secs=T.n*T.w+(T.n-1)*T.r;if(secs<60)return;const 
   else{S.history.unshift({id:uid(),name:'Intervals',date:Date.now()-secs*1000,dur:secs,entries:[{exId:e.id,sets:[set]}]});save();toast(`Logged ${Math.round(secs/60)} min of cardio`)}}
 
 /* ===== close your stack ===== */
-const APPV='2.58';
+const APPV='2.59';
 let SBARS=[['show','Show Up'],['lift','Lift'],['move','Move'],['cardio','Cardio'],['beat','Beat It']];
 function G(){return Object.assign({sets:15,move:45,cardio:20,weekCardio:150,train:30,steps:8000,mobility:10,water:8,sleep:7,mindful:10},S.goals||{})}
 
@@ -4529,7 +4541,7 @@ function rsHtml(){const bw=curBW(),now=Date.now(),ago=now-56*864e5;if(!bw)return
   return `<div class="rsbw"><div><span>Bodyweight</span><b>${fmt(bw)} ${u}</b></div>${dbw!=null?`<div><span>8 weeks</span><b>${dbw>0?'+':''}${fmt(Math.round(dbw*10)/10)} ${u}</b></div>`:''}</div>${rows}<div class="xs mute" style="padding:12px 0 0">Estimated max from your best set in the last 8 weeks, divided by your latest bodyweight.${dbw!=null&&dbw<0?' You\'re lighter than 8 weeks ago, so a steady or rising ratio means the cut is keeping your strength.':''}</div>`}
 /* ===== platform capabilities & deep links (from widgets / Control Center) ===== */
 var NATCAP={health:true,camera:true,platform:'iphone'};
-window.natCaps=o=>{NATCAP=Object.assign(NATCAP,o||{});document.documentElement.dataset.plat=NATCAP.platform;render()};
+window.natCaps=o=>{NATCAP=Object.assign(NATCAP,o||{});document.documentElement.dataset.plat=NATCAP.platform;document.documentElement.classList.toggle('big',!!NATCAP.big);render()};
 window.natOpen=a=>{try{closeSheet()}catch(e){}V.calc=null;V.tool=null;V.sub=null;
   if(a==='start'){if(S.session){ACT.resume();return}const n=homeNext();V.tab='home';if(n&&n.d0){startWorkout(n.r.id,n.d0.id)}else render();return}
   if(a==='photo'){V.tab='prog';V.ps='photos';render();setTimeout(()=>ACT.phnew(),250);return}
